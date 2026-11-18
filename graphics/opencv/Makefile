@@ -1,6 +1,6 @@
 PORTNAME=	opencv
 DISTVERSION=	4.13.0
-PORTREVISION=	9
+PORTREVISION=	10
 CATEGORIES=	graphics
 
 PATCH_SITES=	https://github.com/opencv/opencv/commit/
@@ -70,11 +70,6 @@ HARDENING_DESC=		Enables Build Hardening
 HARDENING_CMAKE_BOOL=	ENABLE_BUILD_HARDENING
 
 JAVA_DESC=		Enable Java Support
-JAVA_BUILD_DEPENDS=	ant:devel/apache-ant
-JAVA_CMAKE_BOOL=	BUILD_JAVA BUILD_opencv_java \
-			BUILD_opencv_java_bindings_generator
-JAVA_MAKE_ENV=		JAVACMD=${JAVA}
-JAVA_USES=		java
 # LOCAL FIX (poudriere overlay local-fixes): tell cmake where the JDK is.
 # FindJNI derives every JNI path from _JAVA_HOME, which
 # CMakeFindJavaCommon.cmake sets from the JAVA_HOME cmake variable, else
@@ -84,6 +79,11 @@ JAVA_USES=		java
 # two files the JAVA plist entries require. The framework already knows
 # the path from JAVA_USES; it just never reached the configure step.
 JAVA_CMAKE_ON=		-DJAVA_HOME:PATH=${JAVA_HOME}
+JAVA_BUILD_DEPENDS=	ant:devel/apache-ant
+JAVA_CMAKE_BOOL=	BUILD_JAVA BUILD_opencv_java \
+			BUILD_opencv_java_bindings_generator
+JAVA_MAKE_ENV=		JAVACMD=${JAVA}
+JAVA_USES=		java
 
 LTO_DESC=	Enables Link Time Optimizations
 LTO_CMAKE_BOOL=	ENABLE_THIN_LTO
