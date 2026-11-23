@@ -260,13 +260,22 @@ so an entry left behind a base-tree version BUILDS THE OLD ONE silently.
           "$(make -C <this checkout>/$p -V PKGVERSION PORTSDIR=$PORTS)"
     done
 
-LAST VERIFIED 2026-10-22, against a ports tree pulled that morning at
-freebsd/ports fe025fe81b3. All three still needed and none stale:
+LAST VERIFIED 2026-11-23, against the ports tree on artifact-01 as poudriere
+updated it that morning (04:49:32Z), freebsd/ports f7213d3fefb. All three still
+needed and none stale:
 
-    py-authlib   JOSE_RUN_DEPENDS empty      1.8.0 == 1.8.0
+    py-authlib   JOSE_RUN_DEPENDS empty      1.9.8 == 1.9.8
     zpaqfranz    base has no files/          55.12_1 == 55.12_1, distinfo identical,
                  and line 13 of the distfile still passes `-l s`
-    opencv       JAVA_HOME count 0           4.13.0_9 == 4.13.0_9
+    opencv       JAVA_HOME count 0           4.13.0_10 == 4.13.0_10
+
+AND THE WHOLE TREE WAS COMPARED, not only the four detections: every file of the
+three entries is byte-identical to the base tree's except the three deltas this
+file documents -- opencv's Makefile (JAVA_HOME and the PORTSDIR vtk9 include),
+py-authlib's Makefile (the backslash), and zpaqfranz's added files/. File counts
+per entry, base against overlay: zpaqfranz 3/4, opencv 18/18, py-authlib 4/4. A
+base file the overlay lacked would be the dangerous direction -- an entry
+replaces the port directory outright -- and there is none.
 
 
 bgone does NOT see this overlay
