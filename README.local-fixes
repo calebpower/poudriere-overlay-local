@@ -260,14 +260,29 @@ so an entry left behind a base-tree version BUILDS THE OLD ONE silently.
           "$(make -C <this checkout>/$p -V PKGVERSION PORTSDIR=$PORTS)"
     done
 
-LAST VERIFIED 2026-11-23, against the ports tree on artifact-01 as poudriere
-updated it that morning (04:49:32Z), freebsd/ports f7213d3fefb. All three still
-needed and none stale:
+LAST VERIFIED 2026-12-08, against the ports tree on artifact-01 after
+`poudriere ports -u -p HEAD` moved it f7213d3fefb -> 4be433495b3 (freebsd/ports,
+2026-12-08). All three still needed, and TWO HAD GONE STALE in the fifteen days
+between -- both were caught by the version check, not by an exit condition:
 
-    py-authlib   JOSE_RUN_DEPENDS empty      1.9.8 == 1.9.8
+    py-authlib   JOSE_RUN_DEPENDS empty      base 1.9.10, overlay WAS 1.9.8
+                 (ports ddbe60222a4 "Update to 1.9.10"; the backslash is still
+                 on line 40). Rebased: new base dir plus the one-line delta.
     zpaqfranz    base has no files/          55.12_1 == 55.12_1, distinfo identical,
                  and line 13 of the distfile still passes `-l s`
-    opencv       JAVA_HOME count 0           4.13.0_10 == 4.13.0_10
+    opencv       JAVA_HOME count 0           base 4.14.0, overlay WAS 4.13.0_10
+                 (ports a054cf10005 "Update to 4.14.0", 295072a08cb FFmpeg 9.x
+                 patch, da259aaa703 QT6 option). Rebased: new base dir plus the
+                 two Makefile deltas; both hunks applied with offsets only.
+
+After the rebase, evaluated with PORTSDIR=$PORTS against 4be433495b3:
+JOSE_RUN_DEPENDS resolves to py312-pycryptodomex and FLASK_RUN_DEPENDS no longer
+carries the stray token; with JAVA on the overlay adds
+-DJAVA_HOME:PATH=/usr/local/openjdk25 (the default JDK moved again since this
+file said openjdk17, and the value followed it, which is the point of deriving
+it from JAVA_HOME) and adds nothing with JAVA off; PKGVERSION matches base for
+all three; PKGNAME, OPTIONS_DEFINE, OPTIONS_DEFAULT, BUILD_DEPENDS, LIB_DEPENDS,
+RUN_DEPENDS, USES and PLIST_SUB are identical to base under default options.
 
 AND THE WHOLE TREE WAS COMPARED, not only the four detections: every file of the
 three entries is byte-identical to the base tree's except the three deltas this
@@ -276,6 +291,9 @@ py-authlib's Makefile (the backslash), and zpaqfranz's added files/. File counts
 per entry, base against overlay: zpaqfranz 3/4, opencv 18/18, py-authlib 4/4. A
 base file the overlay lacked would be the dangerous direction -- an entry
 replaces the port directory outright -- and there is none.
+
+NOT VERIFIED THIS TIME EITHER: a build. opencv 4.14.0 with JAVA on has not been
+through the 1h43m bulk; the mechanism is proven, the outcome is not.
 
 
 bgone does NOT see this overlay
