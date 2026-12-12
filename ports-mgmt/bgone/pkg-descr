@@ -1,0 +1,7 @@
+bgone is a fast, reactive terminal interface for configuring FreeBSD ports
+options across a whole build set. Point it at a ports tree (or a poudriere
+jail and tree) and a list of origins; it evaluates every port and its
+dependency closure with make, shows the options with their relationships,
+and writes poudriere-compatible options files. `bgone check` is the same
+evaluation without the interface: it lists ports whose option set changed
+since the saved files were written, for use before a rolling build.

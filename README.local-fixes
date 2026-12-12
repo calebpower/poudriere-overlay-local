@@ -336,3 +336,34 @@ overlays first, fall back to ports_dir. The root already flows through one place
 is a Vec<PathBuf> plus a first-match-wins lookup rather than a scattered change.
 Until then: when configuring security/py-authlib, JOSE's pycryptodomex
 dependency is real even though bgone shows none.
+
+
+ports-mgmt/bgone  --  a port of our own, not a fix (added 2026-12-12)
+---------------------------------------------------------------------
+Not an override of anything in the base tree: there is no ports-mgmt/bgone
+upstream, so this entry is the port, whole, and the overlay is simply where
+poudriere finds it. USE_GITHUB against the axonibyte mirror of the forge
+repository (forge-01 mirrors every push and tag); CARGO_CRATES generated with
+`make cargo-crates` from the release's Cargo.lock; the license is the
+BSD-2-Clause-Patent text in the repository's LICENSE file, named by hand
+because the framework has no entry for the patent variant.
+
+Verified 2026-12-12 with `poudriere testport -O local_fixes -o ports-mgmt/bgone`
+on the freebsd_15-1x64 jail: stage-qa and check-plist clean, package built;
+then bulk-built into the fleet repo as bgone-0.7.1 and installed on
+artifact-01 in place of the hand-dropped release binary (kept in
+/root/attic-20261212/).
+
+TWO THINGS THIS ENTRY CHANGES ABOUT THE CHECKS ABOVE. First, `bgone` cannot
+see this overlay (the section below still holds), so with ports-mgmt/bgone in
+axb-dist, `bgone` and `bgone check` refuse the list with "No matching ports
+found" unless given `-i`; `-i` warns and checks everything else. The overlay
+flag for bgone remains the real fix. Second, the version comparison in
+"Verifying the overlay after a ports update" does not apply to this entry
+(there is no base version to drift from); what does apply is the release:
+when a new bgone is tagged, DISTVERSION, distinfo and CARGO_CRATES move
+together, by `make makesum` and `make cargo-crates`, never by hand.
+
+EXIT CONDITION: none. This entry leaves the overlay only if the port is
+committed to the FreeBSD tree, at which point the usual rule applies: drop the
+override before it silently builds an old version.
