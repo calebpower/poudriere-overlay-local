@@ -1,0 +1,32 @@
+--- Makefile
++++ Makefile
+@@ -69,6 +69,15 @@
+ HARDENING_CMAKE_BOOL=	ENABLE_BUILD_HARDENING
+ 
+ JAVA_DESC=		Enable Java Support
++# LOCAL FIX (poudriere overlay local-fixes): tell cmake where the JDK is.
++# FindJNI derives every JNI path from _JAVA_HOME, which
++# CMakeFindJavaCommon.cmake sets from the JAVA_HOME cmake variable, else
++# $ENV{JAVA_HOME}, else an APPLE-only java_home probe -- so on FreeBSD
++# nothing sets it and JNI came back NO. opencv then quietly recorded
++# "Java wrappers: NO" and built for 1h43m before pkg-static failed on the
++# two files the JAVA plist entries require. The framework already knows
++# the path from JAVA_USES; it just never reached the configure step.
++JAVA_CMAKE_ON=		-DJAVA_HOME:PATH=${JAVA_HOME}
+ JAVA_BUILD_DEPENDS=	ant:devel/apache-ant
+ JAVA_CMAKE_BOOL=	BUILD_JAVA BUILD_opencv_java \
+ 			BUILD_opencv_java_bindings_generator
+@@ -258,5 +267,12 @@
+ 	${REINPLACE_CMD} -e 's|/usr/include/atlas|${LOCALBASE}/include|g' \
+ 		${WRKSRC}/cmake/OpenCVFindAtlas.cmake
+ 
+-.include <../../math/vtk9/Makefile.version>
++# LOCAL FIX (overlay mechanics, not the Java bug): the base tree reaches a
++# sibling port by RELATIVE path. An overlay entry replaces the port dir
++# outright, so ../../math/vtk9 resolves inside the overlay, where math/
++# does not exist and make dies before reading anything. Spelled through
++# PORTSDIR it resolves to the base tree from either location. Deliberately
++# NOT solved by adding math/vtk9/ here: the overlay is searched first, so a
++# partial vtk9 directory could capture lookups for the real port.
++.include "${PORTSDIR}/math/vtk9/Makefile.version"
+ .include <bsd.port.mk>

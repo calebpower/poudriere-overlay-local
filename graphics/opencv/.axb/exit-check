@@ -1,0 +1,3 @@
+#!/bin/sh
+# exit 0 when the base tree hands cmake the JDK itself with JAVA on.
+[ "$(env WITH=JAVA make -C "$PORTS/graphics/opencv" -V CMAKE_ARGS PORTSDIR="$PORTS" 2>/dev/null | grep -c JAVA_HOME)" -gt 0 ]

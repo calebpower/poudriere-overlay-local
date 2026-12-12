@@ -367,3 +367,33 @@ together, by `make makesum` and `make cargo-crates`, never by hand.
 EXIT CONDITION: none. This entry leaves the overlay only if the port is
 committed to the FreeBSD tree, at which point the usual rule applies: drop the
 override before it silently builds an old version.
+
+
+.axb/ -- what the roller reads (added 2026-12-12)
+--------------------------------------------------
+Every entry now carries two files under `.axb/`, which make(1) ignores:
+
+    .axb/delta.patch   the entry's whole difference from the base tree at the
+                       version it was last rebased onto, as `diff -u` of the
+                       files that differ (a new file diffs against /dev/null)
+    .axb/exit-check    the EXIT CONDITION from the section above as a script:
+                       exit 0 when the base tree has caught up and the entry
+                       should leave. Reads $PORTS, the base tree, nothing else.
+
+systems-roller's pre-flight (axonibyte/systems-roller on the forge) runs them
+before every daily build: an entry whose PKGVERSION is behind the base tree's
+is rebased in a scratch copy by applying delta.patch to the new base directory
+and checking `make -V PKGNAME` still evaluates; the run uses that copy, and the
+rebased entry is left for a human to commit (or, once the write credential
+exists, pushed as an auto-rebase branch). An entry whose exit-check exits 0 is
+reported as OBSOLETE. An entry that is stale with no usable delta BLOCKS the
+build: a stale override silently builds an old version, which is the one thing
+the overlay must never do.
+
+The hand procedure in "Verifying the overlay after a ports update" is the
+same checks; the files are its executable form. When you rebase an entry by
+hand, regenerate delta.patch against the new base (the roller leaves one in
+its scratch copy), and keep exit-check unless the condition itself changed.
+
+Measured 2026-12-12 against ca1423ce4b0: all three exit checks unmet, all three
+deltas apply to the current base.

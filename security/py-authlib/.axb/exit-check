@@ -1,0 +1,4 @@
+#!/bin/sh
+# exit 0 when the base tree no longer needs this entry: JOSE_RUN_DEPENDS resolves (the stray
+# backslash is gone). PORTS is the base tree; see README.local-fixes.
+[ -n "$(make -C "$PORTS/security/py-authlib" -V JOSE_RUN_DEPENDS PORTSDIR="$PORTS" 2>/dev/null)" ]
