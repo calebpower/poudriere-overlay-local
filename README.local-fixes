@@ -295,6 +295,31 @@ replaces the port directory outright -- and there is none.
 NOT VERIFIED THIS TIME EITHER: a build. opencv 4.14.0 with JAVA on has not been
 through the 1h43m bulk; the mechanism is proven, the outcome is not.
 
+RE-VERIFIED 2026-12-12, against the ports tree on artifact-01 after
+`poudriere ports -u -p HEAD` moved it ca1423ce4b0 -> 0f8de67dc8f. py-authlib had
+gone stale AGAIN in the four days since, and this time the roller's pre-flight
+caught it rather than a person:
+
+    py-authlib   JOSE_RUN_DEPENDS empty      base 1.9.11, overlay WAS 1.9.10
+                 (the backslash is still on line 40 of the base Makefile, so the
+                 exit condition is still unmet). Rebased: new base dir plus the
+                 one-line delta, which applied with no offset, so delta.patch is
+                 unchanged.
+    zpaqfranz    base has no files/          55.12_1 == 55.12_1, still ours
+    opencv       JAVA_HOME count 0           4.14.0 == 4.14.0, still ours
+
+After the rebase, evaluated with PORTSDIR=$PORTS against 0f8de67dc8f:
+JOSE_RUN_DEPENDS resolves to py312-pycryptodomex, FLASK_RUN_DEPENDS no longer
+carries the stray token, PKGVERSION and PKGNAME match base (1.9.11,
+py312-authlib-1.9.11), and OPTIONS_DEFINE, OPTIONS_DEFAULT, BUILD_DEPENDS,
+LIB_DEPENDS, RUN_DEPENDS, USES, PLIST_SUB and DISTFILES are identical to base.
+distinfo, pkg-descr and files/patch-pyproject.toml were taken from the new base
+and are byte-identical to it; the Makefile differs only by the delta.
+
+WHAT THE SECOND STALENESS IN FOUR DAYS SAYS: py-authlib moves faster than this
+file gets read. The version check is the one that fires, every time, and it is
+now the pre-flight's job.
+
 
 bgone does NOT see this overlay
 -------------------------------
@@ -396,4 +421,7 @@ hand, regenerate delta.patch against the new base (the roller leaves one in
 its scratch copy), and keep exit-check unless the condition itself changed.
 
 Measured 2026-12-12 against ca1423ce4b0: all three exit checks unmet, all three
-deltas apply to the current base.
+deltas apply to the current base. Re-measured the same day against 0f8de67dc8f,
+where py-authlib had gone stale: the pre-flight reported the BLOCK (the delta
+files were not yet on artifact-01), and py-authlib's delta applied to the 1.9.11
+base with no offset. See the re-verification block above.
