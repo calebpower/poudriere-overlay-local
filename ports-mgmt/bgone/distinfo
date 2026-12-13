@@ -1,4 +1,4 @@
-TIMESTAMP = 1797047585
+TIMESTAMP = 1797189338
 SHA256 (rust/crates/ahash-0.8.12.crate) = 5a15f179cd60c4584b8a8c596927aadc462e27f2ca70c04e0071964a73ba7a75
 SIZE (rust/crates/ahash-0.8.12.crate) = 43413
 SHA256 (rust/crates/allocator-api2-0.2.21.crate) = 683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923
@@ -217,5 +217,5 @@ SHA256 (rust/crates/zerocopy-0.8.55.crate) = b5a105cd7b140f6eeec8acff2ea38135d3c
 SIZE (rust/crates/zerocopy-0.8.55.crate) = 284957
 SHA256 (rust/crates/zerocopy-derive-0.8.55.crate) = 0fe976fb70c78cd64cccfe3a6fc142244e8a77b70959b30faf9d0ac37ee228eb
 SIZE (rust/crates/zerocopy-derive-0.8.55.crate) = 103316
-SHA256 (axonibyte-bgone-v0.7.1_GH0.tar.gz) = f6553b41454bb30bebcc4e6699ff37bacb63dc26aa71e69b81774f6c7091fc61
-SIZE (axonibyte-bgone-v0.7.1_GH0.tar.gz) = 224655
+SHA256 (axonibyte-bgone-v0.8.0_GH0.tar.gz) = 987abb4aedfe6341166c4aca8bdf246bb2f7a2014479b32046d97a32fa44f256
+SIZE (axonibyte-bgone-v0.8.0_GH0.tar.gz) = 233440

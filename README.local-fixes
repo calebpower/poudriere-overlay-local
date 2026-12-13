@@ -373,6 +373,14 @@ repository (forge-01 mirrors every push and tag); CARGO_CRATES generated with
 BSD-2-Clause-Patent text in the repository's LICENSE file, named by hand
 because the framework has no entry for the patent variant.
 
+Verified 2026-12-13 at 0.8.0 the same way, on the freebsd_15-1x64 jail from the
+HEAD tree: built 1, failed 0, stage-qa and check-plist clean, in 3m23s. The bump
+from 0.7.1 moved four lines and nothing else -- DISTVERSION, distinfo's timestamp
+and the tarball's hash and size -- because 0.8.0's new subcommand added no
+dependencies, so CARGO_CRATES and all 108 crate hashes are untouched. Checked by
+regenerating the crate list with `make cargo-crates` and diffing it against the
+committed one rather than assuming the lockfile.
+
 Verified 2026-12-12 with `poudriere testport -O local_fixes -o ports-mgmt/bgone`
 on the freebsd_15-1x64 jail: stage-qa and check-plist clean, package built;
 then bulk-built into the fleet repo as bgone-0.7.1 and installed on

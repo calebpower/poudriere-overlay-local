@@ -1,6 +1,6 @@
 PORTNAME=	bgone
 DISTVERSIONPREFIX=	v
-DISTVERSION=	0.7.1
+DISTVERSION=	0.8.0
 CATEGORIES=	ports-mgmt
 
 MAINTAINER=	cpower@axonibyte.com
