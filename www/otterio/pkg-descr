@@ -1,0 +1,10 @@
+OtterIO is an S3 compatible object storage server written in Go, independently
+maintained as a fork of the last Apache 2.0 licensed release of MinIO. It keeps
+MinIO's erasure coding, bucket versioning, object retention and replication, and
+is licensed under Apache 2.0 rather than AGPLv3.
+
+Drives are grouped into erasure sets of 4 to 16, with parity defaulting to one
+drive for sets of 2 to 3, two for 4 to 5, three for 6 to 7 and four for 8 to 16.
+A set tolerates the loss of as many drives as it has parity for both reads and
+writes; objects written while drives are missing are rebuilt to full parity when
+they return.

@@ -1,0 +1,153 @@
+#!/bin/sh
+
+# PROVIDE: otterio
+# REQUIRE: DAEMON NETWORKING
+# KEYWORD: shutdown
+
+#
+# Add the following lines to /etc/rc.conf to enable otterio:
+#
+# otterio_enable (bool):      Set to "NO" by default.
+#                             Set it to "YES" to enable otterio
+# otterio_disks (str):        Set to "%%DBDIR%%" by default.
+#                             The server's drive arguments. A SINGLE argument with
+#                             ellipses is one pool; a second argument is a SECOND POOL
+#                             with its own erasure sets, which is almost never what is
+#                             wanted. For one pool spanning three hosts write it as
+#                             http://host-1{a...c}:9000/data/d{1...4} -- letter ranges
+#                             work, numeric ranges work, and splitting the hosts into
+#                             separate arguments does not.
+# otterio_address (str):      Set to ":9000" by default.
+# otterio_console_address (str): Not set by default.
+# otterio_certs (path):       Set to "%%ETCDIR%%/certs" by default.
+# otterio_user (str):         Set to "%%USER%%" by default.
+# otterio_group (str):        Set to "%%GROUP%%" by default.
+# otterio_env_file (path):    Not set by default. A file sourced for the root credentials
+#                             and any other OTTERIO_* variables. PREFER THIS over
+#                             otterio_root_password below: rc.conf is world readable by
+#                             default and this file does not have to be. It must be owned
+#                             by root and unreadable by group and other, or the service
+#                             refuses to start.
+# otterio_root_user (str):    Not set by default. Ignored if otterio_env_file is set.
+# otterio_root_password (str): Not set by default. Ignored if otterio_env_file is set.
+# otterio_root_access (str):  Set to "on" by default.
+# otterio_logfile (str):      Set to "/var/log/otterio.log" by default.
+# otterio_syslog_enable (bool): Set to YES by default.
+# otterio_syslog_tag (str):   Set to "otterio" by default.
+# otterio_syslog_priority (str): Set to "info" by default.
+# otterio_syslog_facility (str): Set to "daemon" by default.
+#
+
+. /etc/rc.subr
+
+name=otterio
+rcvar=otterio_enable
+
+load_rc_config ${name}
+
+: ${otterio_enable:="NO"}
+: ${otterio_certs="%%ETCDIR%%/certs"}
+: ${otterio_disks="%%DBDIR%%"}
+: ${otterio_address=":9000"}
+: ${otterio_console_address=""}
+: ${otterio_user:="%%USER%%"}
+: ${otterio_group:="%%GROUP%%"}
+: ${otterio_env_file:=""}
+: ${otterio_root_access:="on"}
+: ${otterio_syslog_enable:="YES"}
+: ${otterio_logfile:="/var/log/otterio.log"}
+
+export OTTERIO_API_ROOT_ACCESS="${otterio_root_access}"
+
+# Credentials. The env file is preferred and is CHECKED rather than trusted: a
+# world-readable secret is the failure this option exists to prevent, so accepting one
+# silently would defeat the point. It is sourced in start_precmd, which rc.subr runs in
+# this same shell, so the exports reach the daemon through the environment and never
+# through argv -- daemon(8) has no option that reads an environment file, so sourcing is
+# the mechanism rather than a flag.
+if [ -n "${otterio_env_file}" ]; then
+	otterio_creds_precmd()
+	{
+		if [ ! -f "${otterio_env_file}" ]; then
+			err 1 "otterio_env_file ${otterio_env_file} does not exist"
+		fi
+		_m=$(stat -f '%Sp' "${otterio_env_file}")
+		case "${_m}" in
+		-rw-------|-r--------) ;;
+		*) err 1 "otterio_env_file ${otterio_env_file} must be mode 600 or 400, not ${_m}" ;;
+		esac
+		if [ "$(stat -f '%u' "${otterio_env_file}")" != "0" ]; then
+			err 1 "otterio_env_file ${otterio_env_file} must be owned by root"
+		fi
+		# shellcheck disable=SC1090
+		. "${otterio_env_file}"
+		if [ -z "${OTTERIO_ROOT_USER}" ] || [ -z "${OTTERIO_ROOT_PASSWORD}" ]; then
+			err 1 "otterio_env_file ${otterio_env_file} sets no OTTERIO_ROOT_USER/OTTERIO_ROOT_PASSWORD"
+		fi
+		export OTTERIO_ROOT_USER OTTERIO_ROOT_PASSWORD
+	}
+else
+	otterio_creds_precmd() { :; }
+	[ -n "${otterio_root_user}" ] && export OTTERIO_ROOT_USER="${otterio_root_user}"
+	[ -n "${otterio_root_password}" ] && export OTTERIO_ROOT_PASSWORD="${otterio_root_password}"
+fi
+
+start_precmd="otterio_start_precmd"
+
+if checkyesno otterio_syslog_enable; then
+	if [ -n "${otterio_syslog_tag}" ]; then
+		otterio_syslog_output_flags="-T ${otterio_syslog_tag}"
+	else
+		otterio_syslog_output_flags="-T ${name}"
+	fi
+	if [ -n "${otterio_syslog_priority}" ]; then
+		otterio_syslog_output_flags="${otterio_syslog_output_flags} -s ${otterio_syslog_priority}"
+	fi
+	if [ -n "${otterio_syslog_facility}" ]; then
+		otterio_syslog_output_flags="${otterio_syslog_output_flags} -l ${otterio_syslog_facility}"
+	fi
+else
+	otterio_syslog_output_flags="-o ${otterio_logfile}"
+fi
+
+if [ -n "${otterio_console_address}" ]; then
+	otterio_console_address_arg="--console-address \"${otterio_console_address}\""
+else
+	otterio_console_address_arg=""
+fi
+
+pidfile="/var/run/${name}.pid"
+procname="%%PREFIX%%/bin/otterio"
+command="/usr/sbin/daemon"
+# -u drops the server to otterio_user. www/minio, which this is modelled on, creates its
+# user and then never uses it -- the server there runs as root. The listener is
+# unprivileged and the data directories are created owned by this user in start_precmd,
+# so there is nothing it needs root for. If TLS is configured, otterio_certs has to be
+# readable by this user.
+command_args="-f -u ${otterio_user} -t ${name} ${otterio_syslog_output_flags} -p ${pidfile} ${procname} -S \"${otterio_certs}\" --quiet server --address=\"${otterio_address}\" ${otterio_console_address_arg} ${otterio_disks} ${otterio_args}"
+
+otterio_start_precmd()
+{
+	otterio_creds_precmd
+
+	if [ ! -e "${pidfile}" ]; then
+		install -m 0600 -o "${otterio_user}" -g "${otterio_group}" /dev/null "${pidfile}"
+	fi
+
+	# Only create a LOCAL drive path, and only one without ellipses: an http:// endpoint
+	# belongs to another host, and an ellipsis is a pattern rather than a directory.
+	case "${otterio_disks}" in
+	*http://*|*https://*|*'{'*) ;;
+	/*)
+		if [ ! -d "${otterio_disks}" ]; then
+			install -d -m 0750 -o "${otterio_user}" -g "${otterio_group}" "${otterio_disks}"
+		fi
+		;;
+	esac
+
+	if ! checkyesno otterio_syslog_enable && [ ! -e "${otterio_logfile}" ]; then
+		install -m 0640 -o "${otterio_user}" -g "${otterio_group}" /dev/null "${otterio_logfile}"
+	fi
+}
+
+run_rc_command "$1"

@@ -1,0 +1,30 @@
+[
+{ type: install
+  message: <<EOM
+OtterIO does not start until enabled and given drives:
+
+  sysrc otterio_enable=YES
+  sysrc otterio_disks="/var/db/otterio"
+
+DRIVE ARGUMENTS ARE ONE ARGUMENT, NOT SEVERAL. A single argument with ellipses is one
+pool; a second argument is a SECOND POOL with its own erasure sets, which is rarely
+intended. For one pool of twelve drives across three hosts, write:
+
+  sysrc otterio_disks="http://host-1{a...c}:9000/data/d{1...4}"
+
+Both letter and number ranges expand. Splitting the hosts into separate arguments gives
+three independent four-drive pools instead, and losing a host then loses a whole pool.
+
+CREDENTIALS. Prefer otterio_env_file over otterio_root_password: rc.conf is world
+readable by default. Create a root-owned file with mode 600 containing
+
+  OTTERIO_ROOT_USER=...
+  OTTERIO_ROOT_PASSWORD=...
+
+and set otterio_env_file to its path. The service refuses to start if that file is not
+mode 600 or 400 and owned by root.
+
+The server runs as the otterio user, not as root.
+EOM
+}
+]
