@@ -119,12 +119,15 @@ fi
 pidfile="/var/run/${name}.pid"
 procname="%%PREFIX%%/bin/otterio"
 command="/usr/sbin/daemon"
-# -u drops the server to otterio_user. www/minio, which this is modelled on, creates its
-# user and then never uses it -- the server there runs as root. The listener is
-# unprivileged and the data directories are created owned by this user in start_precmd,
-# so there is nothing it needs root for. If TLS is configured, otterio_certs has to be
-# readable by this user.
-command_args="-f -u ${otterio_user} -t ${name} ${otterio_syslog_output_flags} -p ${pidfile} ${procname} -S \"${otterio_certs}\" --quiet server --address=\"${otterio_address}\" ${otterio_console_address_arg} ${otterio_disks} ${otterio_args}"
+# NO -u HERE. rc.subr already drops privileges: when ${name}_user is set it wraps the
+# whole command as `su -m otterio -c ...` (/etc/rc.subr:1535), so the daemon is already
+# running as otterio by the time it execs. Passing -u as well makes daemon(8) attempt a
+# second setuid as a non-root process, which fails with
+#   initgroups(otterio,486): Operation not permitted
+#   daemon: failed to set user environment
+# and the service never starts. This is also why www/minio passes no -u -- it is not, as
+# I first read it, running the server as root.
+command_args="-f -t ${name} ${otterio_syslog_output_flags} -p ${pidfile} ${procname} -S \"${otterio_certs}\" --quiet server --address=\"${otterio_address}\" ${otterio_console_address_arg} ${otterio_disks} ${otterio_args}"
 
 otterio_start_precmd()
 {

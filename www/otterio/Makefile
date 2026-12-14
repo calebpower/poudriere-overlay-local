@@ -1,5 +1,6 @@
 PORTNAME=	otterio
 DISTVERSION=	2026.12.11
+PORTREVISION=	1
 CATEGORIES=	www
 
 MAINTAINER=	cpower@axonibyte.com
