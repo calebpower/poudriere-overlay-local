@@ -1,0 +1,13 @@
+# Build artifacts. A `make` in a port directory (makesum, fetch, build) leaves `work/`
+# behind, and on artifact-01 that is not merely untidy: the roller's pre-flight calls
+# `git status --porcelain` to decide whether the overlay checkout is safe to fast-forward,
+# and an untracked directory counts as dirty. A stray work/ therefore makes the pre-flight
+# refuse to advance the overlay, so a PUSHED overlay change silently does not reach the
+# build -- the exact failure the checkout sync was added to prevent. Measured 2026-12-15:
+# `?? ports-mgmt/bgone/work/`, 14K left by regenerating bgone's distinfo.
+work/
+.workdir/
+
+# poudriere/make leftovers
+*.orig
+*.rej
