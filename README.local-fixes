@@ -132,6 +132,43 @@ reporting upstream to franco@francocorbelli.com / the port maintainer, who is
 the same person.
 
 
+sysutils/cbsd  --  restores the field delimiter the remote-reader forgot (added 2026-12-18)
+-------------------------------------------------------------------------------------
+cbsd 15.1.2's subr/rrcconf.subr (the reader for ANOTHER node's guest rows, used
+by `cbsd bls` on a clustered node) dropped the `local sqldelimer="|"` that 15.0.9
+had in both of its functions. bls sets sqldelimer to a space before calling it,
+and sqllist splits the SELECT on `|`, so every foreign row comes back garbled:
+one column, wrong width, "Illegal number: \-" from bls line 242 on a node that
+holds a peer's inventory copy. Found 2026-12-16 while upgrading three
+hypervisors to 15.2; the seance module's gate then withheld a node's whole
+estate because it could not read the listing.
+
+files/patch-subr_rrcconf.subr adds the two `local sqldelimer="|"` lines back,
+one per function, nothing else. The same two lines were applied by hand on the
+four hypervisors (rrcconf.subr.cbsd-15.1.2.orig kept beside each), so a package
+built from this entry is byte-for-byte what already runs there; the entry
+exists so that the next host, and the next cbsd bump, get the fix from the
+package and not from a memory.
+
+Verified 2026-12-18 on artifact-01: `make patch` of this entry against the real
+cbsd-cbsd-15.1.2_GH0.tar.gz through the HEAD tree's framework applies clean and
+leaves two `local sqldelimer` lines in subr/rrcconf.subr; PKGVERSION 15.1.2
+equals the base tree's. No PORTREVISION bump: an overlay entry that disagrees
+with the base version reads as STALE to the roller's pre-flight, and the
+running hosts carry the fix already.
+
+.axb/delta.patch records the one delta (the added files/ patch), so the
+pre-flight rebases the entry mechanically onto the next cbsd release; the
+source patch then either applies to the new distfile or fails the build, which
+is the right moment to look.
+
+Reported upstream: the issue text is drafted (cal to file against
+cbsd/cbsd on GitHub). EXIT CONDITION: drop this port once the base tree's
+cbsd ships a subr/rrcconf.subr whose two capture functions declare
+sqldelimer themselves -- `tar xOf <distfile> cbsd-cbsd-*/subr/rrcconf.subr
+| grep -c 'local sqldelimer'` prints 2 -- or once files/ in the base port
+carries the same patch.
+
 graphics/opencv  --  tells cmake where the JDK is
 --------------------------------------------------
 With JAVA selected, the build SUCCEEDS for 1h43m and then package fails, in the
