@@ -1,0 +1,4 @@
+OC is the command-line client for OtterIO, an S3-compatible object store
+forked from MinIO. It copies, syncs and lists objects, and it administers an
+OtterIO server through the admin API the fork serves at /otterio/admin/v3,
+which stock minio-client cannot reach.
