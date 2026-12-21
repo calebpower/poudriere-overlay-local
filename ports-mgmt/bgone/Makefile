@@ -1,6 +1,6 @@
 PORTNAME=	bgone
 DISTVERSIONPREFIX=	v
-DISTVERSION=	0.8.0
+DISTVERSION=	0.9.0
 CATEGORIES=	ports-mgmt
 
 MAINTAINER=	cpower@axonibyte.com
@@ -86,6 +86,7 @@ CARGO_CRATES=	ahash-0.8.12 \
 		serde-1.0.229 \
 		serde_core-1.0.229 \
 		serde_derive-1.0.229 \
+		serde_json-1.0.157 \
 		serde_spanned-0.6.9 \
 		shlex-2.0.1 \
 		signal-hook-0.3.18 \
@@ -127,7 +128,8 @@ CARGO_CRATES=	ahash-0.8.12 \
 		windows_x86_64_msvc-0.48.5 \
 		winnow-0.7.15 \
 		zerocopy-0.8.55 \
-		zerocopy-derive-0.8.55
+		zerocopy-derive-0.8.55 \
+		zmij-1.0.23
 
 PLIST_FILES=	bin/bgone
 
