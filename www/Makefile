@@ -1,3 +1,4 @@
+SUBDIR += forgejo15
     COMMENT = Web
 
     SUBDIR += oc
