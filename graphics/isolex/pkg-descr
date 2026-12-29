@@ -1,0 +1,8 @@
+isolex is a declarative language for icon systems. A source file (.ilx, KDL
+syntax) describes icons as a tree: a base carries the shared geometry, an icon
+extends it and modifies named parts, parameters are late-bound and variant
+axes expand into families. The compiler checks and lints a lexicon, resolves
+it, and emits a shape intermediate representation (JSON) that any renderer can
+style -- the same input gives the same bytes on every platform, by design.
+`isolex font import` and `isolex font export` convert fonts for text drawn in
+isolex itself.
