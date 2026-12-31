@@ -1,0 +1,206 @@
+PORTNAME=	reaper
+DISTVERSIONPREFIX=	v
+DISTVERSION=	0.5.1
+CATEGORIES=	sysutils
+
+MAINTAINER=	cpower@axonibyte.com
+COMMENT=	Ephemeral test-VM harness for the pre-push loop
+WWW=		https://forge.axonibyte.com/axonibyte/reaper
+
+# Source code is Blue Oak Model License 1.0.0, which the framework has no entry
+# for; the repository's LICENSE carries the text in full (its specification and
+# documentation grants are separate and do not cover the binary built here).
+LICENSE=	BLUEOAK-1.0.0
+LICENSE_NAME=	Blue Oak Model License 1.0.0
+LICENSE_FILE=	${WRKSRC}/LICENSE
+LICENSE_PERMS=	dist-mirror dist-sell pkg-mirror pkg-sell auto-accept
+
+USES=		cargo
+USE_GITHUB=	yes
+GH_ACCOUNT=	axonibyte
+
+CARGO_CRATES=	ahash-0.8.12 \
+		aho-corasick-1.1.5 \
+		allocator-api2-0.2.21 \
+		anstream-1.0.0 \
+		anstyle-1.0.14 \
+		anstyle-parse-1.0.0 \
+		anstyle-query-1.1.5 \
+		anstyle-wincon-3.0.11 \
+		autocfg-1.5.1 \
+		base64-0.23.1 \
+		bit-set-0.8.0 \
+		bit-vec-0.8.0 \
+		bitflags-2.13.1 \
+		borrow-or-share-0.2.4 \
+		bumpalo-3.20.3 \
+		bytecount-0.6.9 \
+		bytes-1.12.1 \
+		cc-1.4.2 \
+		cfg-if-1.0.4 \
+		clap-4.6.6 \
+		clap_builder-4.6.6 \
+		clap_derive-4.6.4 \
+		clap_lex-1.1.0 \
+		colorchoice-1.0.5 \
+		cookie-0.18.2 \
+		cookie_store-0.22.1 \
+		data-encoding-2.11.1 \
+		deranged-0.5.8 \
+		displaydoc-0.2.7 \
+		document-features-0.2.12 \
+		email_address-0.2.9 \
+		equivalent-1.0.2 \
+		fancy-regex-0.19.0 \
+		find-msvc-tools-0.1.10 \
+		fluent-uri-0.4.1 \
+		foldhash-0.2.0 \
+		form_urlencoded-1.2.2 \
+		fraction-0.15.4 \
+		getrandom-0.2.17 \
+		getrandom-0.3.4 \
+		hashbrown-0.17.1 \
+		heck-0.5.0 \
+		http-1.5.0 \
+		httparse-1.10.1 \
+		icu_collections-2.2.0 \
+		icu_locale_core-2.2.0 \
+		icu_normalizer-2.2.0 \
+		icu_normalizer_data-2.2.0 \
+		icu_properties-2.2.0 \
+		icu_properties_data-2.2.0 \
+		icu_provider-2.2.0 \
+		idna-1.1.0 \
+		idna_adapter-1.2.2 \
+		indexmap-2.14.0 \
+		is_terminal_polyfill-1.70.2 \
+		itoa-1.0.18 \
+		js-sys-0.3.104 \
+		jsonschema-0.49.9 \
+		jsonschema-regex-0.49.9 \
+		jsonschema-value-0.49.9 \
+		lazy_static-1.5.0 \
+		libc-0.2.189 \
+		litemap-0.8.2 \
+		litrs-1.0.0 \
+		lock_api-0.4.14 \
+		log-0.4.33 \
+		memchr-2.8.3 \
+		micromap-0.3.0 \
+		num-0.4.3 \
+		num-bigint-0.4.8 \
+		num-cmp-0.1.0 \
+		num-complex-0.4.6 \
+		num-conv-0.2.2 \
+		num-integer-0.1.47 \
+		num-iter-0.1.46 \
+		num-rational-0.4.2 \
+		num-traits-0.2.19 \
+		once_cell-1.21.4 \
+		once_cell_polyfill-1.70.2 \
+		outref-0.5.2 \
+		parking_lot-0.12.5 \
+		parking_lot_core-0.9.12 \
+		percent-encoding-2.3.2 \
+		potential_utf-0.1.5 \
+		powerfmt-0.2.0 \
+		proc-macro2-1.0.107 \
+		quote-1.0.47 \
+		r-efi-5.3.0 \
+		redox_syscall-0.5.18 \
+		ref-cast-1.0.26 \
+		ref-cast-impl-1.0.26 \
+		referencing-0.49.9 \
+		regex-1.13.1 \
+		regex-automata-0.4.18 \
+		regex-syntax-0.8.11 \
+		ring-0.17.14 \
+		rustls-0.23.43 \
+		rustls-pki-types-1.15.1 \
+		rustls-webpki-0.103.14 \
+		rustversion-1.0.23 \
+		scopeguard-1.2.0 \
+		serde-1.0.229 \
+		serde_core-1.0.229 \
+		serde_derive-1.0.229 \
+		serde_json-1.0.151 \
+		serde_spanned-0.6.9 \
+		serde_spanned-1.1.1 \
+		shlex-2.0.1 \
+		smallvec-1.15.2 \
+		stable_deref_trait-1.2.1 \
+		strsim-0.11.1 \
+		strum-0.28.0 \
+		strum_macros-0.28.0 \
+		subtle-2.6.1 \
+		syn-2.0.119 \
+		syn-3.0.3 \
+		synstructure-0.13.2 \
+		time-0.3.55 \
+		time-core-0.1.9 \
+		time-macros-0.2.32 \
+		tinystr-0.8.3 \
+		toml-0.8.23 \
+		toml-0.9.12+spec-1.1.0 \
+		toml_datetime-0.6.11 \
+		toml_datetime-0.7.5+spec-1.1.0 \
+		toml_edit-0.22.27 \
+		toml_parser-1.1.3+spec-1.1.0 \
+		toml_write-0.1.2 \
+		toml_writer-1.1.2+spec-1.1.0 \
+		unicode-general-category-1.1.0 \
+		unicode-ident-1.0.24 \
+		untrusted-0.9.0 \
+		ureq-3.4.0 \
+		ureq-proto-0.6.1 \
+		url-2.5.8 \
+		utf8-zero-0.8.1 \
+		utf8_iter-1.0.4 \
+		utf8parse-0.2.2 \
+		uuid-simd-0.8.0 \
+		version_check-0.9.5 \
+		vsimd-0.8.0 \
+		wasi-0.11.1+wasi-snapshot-preview1 \
+		wasip2-1.0.4+wasi-0.2.12 \
+		wasm-bindgen-0.2.127 \
+		wasm-bindgen-macro-0.2.127 \
+		wasm-bindgen-macro-support-0.2.127 \
+		wasm-bindgen-shared-0.2.127 \
+		webpki-roots-1.0.9 \
+		windows-link-0.2.1 \
+		windows-sys-0.52.0 \
+		windows-sys-0.61.2 \
+		windows-targets-0.52.6 \
+		windows_aarch64_gnullvm-0.52.6 \
+		windows_aarch64_msvc-0.52.6 \
+		windows_i686_gnu-0.52.6 \
+		windows_i686_gnullvm-0.52.6 \
+		windows_i686_msvc-0.52.6 \
+		windows_x86_64_gnu-0.52.6 \
+		windows_x86_64_gnullvm-0.52.6 \
+		windows_x86_64_msvc-0.52.6 \
+		winnow-0.7.15 \
+		winnow-1.0.4 \
+		wit-bindgen-0.57.1 \
+		writeable-0.6.3 \
+		yoke-0.8.3 \
+		yoke-derive-0.8.2 \
+		zerocopy-0.8.56 \
+		zerocopy-derive-0.8.56 \
+		zerofrom-0.1.8 \
+		zerofrom-derive-0.1.7 \
+		zeroize-1.9.0 \
+		zerotrie-0.2.4 \
+		zerovec-0.11.6 \
+		zerovec-derive-0.11.3 \
+		zmij-1.0.23
+
+# A virtual workspace: the command line is the `cli` member and the only
+# binary. The runner the guests execute is compiled into it (include_str!),
+# and the cull sweep (cull/proxmox/cull.sh) is deployed on its own machine by
+# hand, so this package is the client and nothing else.
+CARGO_INSTALL_PATH=	cli
+
+PLIST_FILES=	bin/reaper
+
+.include <bsd.port.mk>

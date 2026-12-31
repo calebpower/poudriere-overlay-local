@@ -1,0 +1,9 @@
+reaper is an ephemeral test-VM harness for the pre-push loop. It clones a
+disposable virtual machine from a blessed template on a hypervisor pool, syncs
+an uncommitted working tree into it, runs the project's end-to-end battery
+there, rolls the guest's state back between iterations via in-guest ZFS, and
+tears the machine down. Every machine carries an expiry tag that an
+independent sweeper enforces, so no failure mode leaks VMs. A project consumes
+it through one manifest file (.reaper.toml); the hypervisor is behind a
+provider seam (Proxmox today). This package is the client command line; the
+sweeper is deployed separately.
