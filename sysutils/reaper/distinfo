@@ -1,4 +1,4 @@
-TIMESTAMP = 1798754108
+TIMESTAMP = 1798863061
 SHA256 (rust/crates/ahash-0.8.12.crate) = 5a15f179cd60c4584b8a8c596927aadc462e27f2ca70c04e0071964a73ba7a75
 SIZE (rust/crates/ahash-0.8.12.crate) = 43413
 SHA256 (rust/crates/aho-corasick-1.1.5.crate) = c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba
@@ -349,5 +349,5 @@ SHA256 (rust/crates/zerovec-derive-0.11.3.crate) = 625dc425cab0dca6dc3c3319506e6
 SIZE (rust/crates/zerovec-derive-0.11.3.crate) = 22115
 SHA256 (rust/crates/zmij-1.0.23.crate) = 29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b
 SIZE (rust/crates/zmij-1.0.23.crate) = 28612
-SHA256 (axonibyte-reaper-v0.5.2_GH0.tar.gz) = c5c73dcb6a0097f824844672eda5326a0578091d62534fd848d901e001b195bf
-SIZE (axonibyte-reaper-v0.5.2_GH0.tar.gz) = 457255
+SHA256 (axonibyte-reaper-v0.6.0_GH0.tar.gz) = 44c5c29e8df35a996017e06c67d8548e0570c1db24d12ec64d535aae5c0c7f8d
+SIZE (axonibyte-reaper-v0.6.0_GH0.tar.gz) = 464323
